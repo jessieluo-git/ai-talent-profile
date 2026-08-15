@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 研究员数字足迹情报系统</title>
+<style>
+:root{
+  --bg:#f4f6fb;
+  --bg-grad:linear-gradient(180deg,#eef2fb 0%,#f4f6fb 100%);
+  --panel:#ffffff;
+  --border:#e3e8f0;
+  --border-strong:#d4dbe8;
+  --text:#1a2233;
+  --text-2:#4a5568;
+  --text-3:#8793a8;
+  --primary:#4c6ef5;
+  --primary-2:#3b5bdb;
+  --primary-soft:#eef1fd;
+  --accent:#7048e8;
+  --accent-soft:#f3effd;
+  --good:#2f9e44;
+  --good-soft:#e6f4ea;
+  --warn:#e8590c;
+  --warn-soft:#fff0e0;
+  --bad:#e03131;
+  --bad-soft:#ffe3e3;
+  --muted:#868e96;
+  --muted-soft:#f1f3f5;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --shadow-lg:0 4px 12px rgba(16,24,40,.08),0 16px 48px rgba(16,24,40,.10);
+  --radius:14px;
+  --radius-sm:9px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;font-size:14px;-webkit-font-smoothing:antialiased}
+
+/* ===== Header ===== */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.topbar-inner{max-width:1440px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.2px}
+.brand .sub{font-size:11.5px;color:var(--text-3);font-weight:400}
+.topbar .spacer{flex:1}
+.badge-stack{font-size:10.5px;color:var(--text-2);background:var(--primary-soft);border:1px solid #dbe3ff;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.top-actions{display:flex;gap:8px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid var(--border-strong);background:#fff;color:var(--text);cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn.ghost:hover{background:var(--muted-soft);color:var(--text)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12px}
+
+/* ===== Layout ===== */
+.layout{max-width:1440px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}}
+
+/* ===== Input Panel ===== */
+.input-panel{position:sticky;top:76px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:1020px){.input-panel{position:static}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-head .kicker{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--primary);text-transform:uppercase}
+.card-head h3{font-size:14px;font-weight:700}
+.card-body{padding:16px 18px}
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+.field label .req{color:var(--bad);margin-left:2px}
+.field input,.field textarea{width:100%;font-family:var(--font);font-size:13px;color:var(--text);background:#fbfcfe;border:1px solid var(--border-strong);border-radius:8px;padding:8px 11px;transition:.15s}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);background:#fff}
+.field textarea{resize:vertical;min-height:56px}
+.field .hint{font-size:11px;color:var(--text-3);margin-top:3px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.depth-group{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.depth-btn{font-family:var(--font);font-size:12px;font-weight:600;padding:8px 4px;border-radius:8px;border:1px solid var(--border-strong);background:#fff;color:var(--text-2);cursor:pointer;text-align:center;transition:.15s}
+.depth-btn:hover{border-color:var(--primary)}
+.depth-btn.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-2)}
+.panel-actions{display:flex;flex-direction:column;gap:8px}
+.sample-row{display:flex;gap:8px}
+.sample-row .btn{flex:1;font-size:12px}
+.progress{display:none;margin-top:4px}
+.progress.show{display:block}
+.progress .steps{display:flex;flex-direction:column;gap:7px}
+.progress .step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-3);opacity:.4;transition:.3s}
+.progress .step.active{opacity:1;color:var(--text)}
+.progress .step.done{opacity:1;color:var(--good)}
+.progress .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:.3s}
+.progress .step.active .dot{border-color:var(--primary)}
+.progress .step.done .dot{border-color:var(--good);background:var(--good);color:#fff}
+
+/* ===== Report Area ===== */
+.report{min-width:0;display:flex;flex-direction:column;gap:18px}
+.empty-state{background:var(--panel);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:70px 30px;text-align:center;color:var(--text-3)}
+.empty-state .big{font-size:40px;color:var(--border-strong);margin-bottom:12px}
+.empty-state h3{color:var(--text-2);margin-bottom:6px}
+.empty-state p{font-size:13px;max-width:420px;margin:0 auto}
+
+/* ===== Hero ===== */
+.hero{background:linear-gradient(135deg,#2f3e6e 0%,#4c6ef5 55%,#7048e8 100%);border-radius:var(--radius);color:#fff;padding:26px 28px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;right:40px;bottom:-80px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero-top{display:flex;align-items:flex-start;gap:18px;position:relative;z-index:1}
+.hero-avatar{width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0}
+.hero-info{flex:1;min-width:0}
+.hero-name{font-size:22px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-meta{font-size:13px;color:rgba(255,255,255,.85);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.hero-meta span{display:inline-flex;align-items:center;gap:5px}
+.hero-badges{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .verdict-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700}
+.hero .score-chip{background:#fff;color:var(--primary-2);padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700}
+.demo-flag{position:relative;z-index:1;margin-top:12px;font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:6px 10px;display:inline-block}
+
+/* ===== Section Nav ===== */
+.section-nav{position:sticky;top:76px;z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px;display:flex;gap:4px;overflow-x:auto}
+.section-nav a{font-size:11.5px;font-weight:600;color:var(--text-2);text-decoration:none;padding:5px 9px;border-radius:7px;white-space:nowrap;transition:.15s}
+.section-nav a:hover{background:var(--primary-soft);color:var(--primary-2)}
+
+/* ===== Section Cards ===== */
+.sec{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.sec-head{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.sec-num{width:28px;height:28px;border-radius:8px;background:var(--primary-soft);color:var(--primary-2);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-head h2{font-size:15px;font-weight:700;flex:1}
+.sec-head .chev{transition:.25s;color:var(--text-3)}
+.sec.collapsed .chev{transform:rotate(-90deg)}
+.sec-body{padding:18px 20px}
+.sec.collapsed .sec-body{display:none}
+
+/* ===== Common components ===== */
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:13px}
+.kv .k{color:var(--text-3);font-weight:600}
+.kv .v{color:var(--text)}
+.muted{color:var(--text-3)}
+.small{font-size:12px}
+.subtle-note{font-size:12px;color:var(--text-3);background:var(--muted-soft);border-radius:8px;padding:8px 12px;margin-top:12px}
+.bq{background:var(--primary-soft);border-left:3px solid var(--primary);padding:10px 14px;border-radius:6px;font-size:13px;color:var(--text);margin-top:10px}
+.bq.warn{background:var(--warn-soft);border-left-color:var(--warn)}
+.bq.bad{background:var(--bad-soft);border-left-color:var(--bad)}
+
+/* Tags / pills */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;line-height:1.6;white-space:nowrap}
+.tag.high{background:var(--good-soft);color:var(--good)}
+.tag.med{background:var(--warn-soft);color:var(--warn)}
+.tag.low{background:var(--bad-soft);color:var(--bad)}
+.tag.unv{background:var(--muted-soft);color:var(--muted)}
+.grade{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;font-size:11px;font-weight:800;flex-shrink:0}
+.grade.A{background:#0b7a3b;color:#fff}
+.grade.B{background:var(--primary);color:#fff}
+.grade.C{background:#f0a020;color:#fff}
+.grade.D{background:#e8590c;color:#fff}
+.grade.U{background:var(--muted);color:#fff}
+
+/* Score bars */
+.scorebar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.scorebar:last-child{margin-bottom:0}
+.scorebar .lab{width:150px;font-size:12.5px;font-weight:600;color:var(--text-2);flex-shrink:0}
+.scorebar .track{flex:1;height:9px;background:var(--muted-soft);border-radius:999px;overflow:hidden}
+.scorebar .fill{height:100%;width:0;border-radius:999px;transition:width 1s cubic-bezier(.22,.61,.36,1)}
+.scorebar .num{width:36px;text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.fill.c-good{background:linear-gradient(90deg,#37b24d,#2f9e44)}
+.fill.c-mid{background:linear-gradient(90deg,#f59f00,#e8590c)}
+.fill.c-low{background:linear-gradient(90deg,#f03e3e,#c92a2a)}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{background:#f8fafc;color:var(--text-2);font-weight:700;text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);font-size:11.5px;letter-spacing:.3px;white-space:nowrap}
+.tbl td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:9px}
+
+/* Thinking levels */
+.think-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.think-row:last-child{border-bottom:none}
+.think-row .dim{width:190px;font-size:13px;font-weight:700;color:var(--text);flex-shrink:0}
+.think-row .ev{flex:1;font-size:12.5px;color:var(--text-2)}
+.lvl{display:inline-flex;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.3px;white-space:nowrap}
+.lvl.strong{background:var(--good-soft);color:var(--good)}
+.lvl.moderate{background:var(--warn-soft);color:var(--warn)}
+.lvl.limited{background:var(--muted-soft);color:var(--muted)}
+
+/* Timeline */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--border-strong)}
+.tl-item{position:relative;padding:0 0 16px 12px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 2px var(--primary-soft)}
+.tl-item .yr{font-size:11px;font-weight:800;color:var(--primary-2);letter-spacing:.5px}
+.tl-item .tl-title{font-size:13.5px;font-weight:700}
+.tl-item .tl-desc{font-size:12.5px;color:var(--text-2)}
+
+/* Chart */
+.chart-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.radar-box{flex-shrink:0}
+.legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:200px}
+.legend .lg{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.legend .sw{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.legend .lg b{font-variant-numeric:tabular-nums;margin-left:auto}
+
+/* Strengths / weaknesses lists */
+.list-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:none}
+.list-item .tt{font-weight:700;font-size:13.5px}
+.list-item .ev{font-size:12.5px;color:var(--text-2);margin-top:3px}
+.list-item .why{font-size:12px;color:var(--text-3);margin-top:3px}
+
+/* Verdict */
+.verdict-box{border-radius:12px;padding:22px 24px;text-align:center;border:2px solid}
+.verdict-box .v-label{font-size:12px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase;color:var(--text-3)}
+.verdict-box .v-value{font-size:26px;font-weight:800;margin:6px 0 4px}
+.verdict-box .v-desc{font-size:13px;color:var(--text-2)}
+.v-exceptional{border-color:#b197fc;background:linear-gradient(135deg,#f3f0ff,#f8f5ff)}
+.v-exceptional .v-value{color:#6741d9}
+.v-strong{border-color:#8ce99a;background:linear-gradient(135deg,#ebfbee,#f4fdf6)}
+.v-strong .v-value{color:#2b8a3e}
+.v-promising{border-color:#91a7ff;background:linear-gradient(135deg,#edf2ff,#f5f8ff)}
+.v-promising .v-value{color:#3b5bdb}
+.v-specialist{border-color:#d0bfff;background:linear-gradient(135deg,#f8f0ff,#fbf7ff)}
+.v-specialist .v-value{color:#7048e8}
+.v-watchlist{border-color:#ffd8a8;background:linear-gradient(135deg,#fff4e6,#fff9f2)}
+.v-watchlist .v-value{color:#e8590c}
+.v-insufficient{border-color:#dee2e6;background:linear-gradient(135deg,#f8f9fa,#f1f3f5)}
+.v-insufficient .v-value{color:#868e96}
+
+/* Bottom line */
+.bl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.bl-item:last-child{border-bottom:none}
+.bl-item .bl-n{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bl-item .bl-q{font-weight:700;color:var(--primary-2);flex-shrink:0;width:150px}
+.bl-item .bl-a{flex:1;color:var(--text)}
+
+/* probe */
+.probe{padding:11px 0;border-bottom:1px solid var(--border)}
+.probe:last-child{border-bottom:none}
+.probe .pe{font-size:12px;color:var(--text-3)}
+.probe .pq{font-size:13.5px;font-weight:600;margin-top:3px}
+.probe .pq::before{content:"→ ";color:var(--primary)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a2233;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:100;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* print */
+@media print{
+  .topbar,.input-panel,.section-nav,.panel-actions,.btn{display:none!important}
+  .layout{grid-template-columns:1fr;padding:0}
+  .sec.collapsed .sec-body{display:block}
+  body{background:#fff}
+}
+</style>
+<script>
+/* 服务端注入：RADAR_URL 环境变量（云端部署时指向雷达系统地址；本地为空则回退 8765 端口） */
+window.RADAR_URL = "__RADAR_URL__";
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <h1>AI 研究员数字足迹情报系统</h1>
+        <div class="sub">AI Researcher Digital Footprint Intelligence</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge-stack">Full-Stack · 18 段画像 · 可交互</span>
+    <div class="top-actions">
+      <a class="btn" href="http://localhost:8765" id="btnRadar" title="返回 AI 研究员人才雷达候选人库">← 人才雷达</a>
+      <button class="btn" id="btnCopyDeep">复制深度分析请求</button>
+      <button class="btn ghost" id="btnCopyMd">复制 Markdown</button>
+      <button class="btn" id="btnPrint">导出 / 打印</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ============ 输入面板 ============ -->
+  <aside class="input-panel">
+    <div class="card">
+      <div class="card-head"><span class="kicker">输入</span><h3>候选人信息</h3></div>
+      <div class="card-body">
+        <div class="field">
+          <label>姓名<span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="例：张三">
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>机构</label><input type="text" id="f-inst" placeholder="例：XX 大学 / 实验室"></div>
+          <div class="field"><label>当前角色</label><input type="text" id="f-role" placeholder="例：PhD / RS"></div>
+        </div>
+        <div class="field"><label>研究方向</label><input type="text" id="f-area" placeholder="例：多模态 / RLHF / 高效推理"></div>
+        <div class="field">
+          <label>主页 / GitHub / Scholar / ORCID</label>
+          <textarea id="f-profiles" placeholder="每行一个链接或账号：&#10;https://github.com/...&#10;https://scholar.google.com/..."></textarea>
+          <div class="hint">多个公开档案，用于身份解析与交叉验证</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="kicker">输入</span><h3>目标岗位（可选）</h3></div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="field"><label>职位</label><input type="text" id="f-pos" placeholder="例：Research Scientist"></div>
+          <div class="field"><label>研究领域</label><input type="text" id="f-rolearea" placeholder="例：LLM Alignment"></div>
+        </div>
+        <div class="field"><label>要求 / 偏好技能</label><input type="text" id="f-skills" placeholder="例：RLHF、分布式训练、安全评估"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="kicker">输入</span><h3>分析深度</h3></div>
+      <div class="card-body">
+        <div class="depth-group" id="depthGroup">
+          <button class="depth-btn" data-depth="1">Quick</button>
+          <button class="depth-btn" data-depth="2">Standard</button>
+          <button class="depth-btn active" data-depth="3">Deep</button>
+          <button class="depth-btn" data-depth="4">Forensic</button>
+        </div>
+        <div class="hint" style="margin-top:8px">深度越高，展示的报告章节越完整</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="panel-actions">
+          <button class="btn primary" id="btnAnalyze">开始分析</button>
+          <div class="sample-row">
+            <button class="btn sm" id="btnSample1">示例：Strong Candidate</button>
+            <button class="btn sm" id="btnSample2">示例：证据不足</button>
+          </div>
+          <button class="btn ghost sm" id="btnClear">清空</button>
+        </div>
+        <div class="progress" id="progress">
+          <div class="steps" id="steps"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 报告区 ============ -->
+  <main class="report" id="report">
+    <div class="empty-state" id="emptyState">
+      <div class="big">◈</div>
+      <h3>等待分析</h3>
+      <p>在左侧填写候选人信息后点击「开始分析」，或直接加载示例候选人查看完整的 18 段式数字足迹画像报告。</p>
+    </div>
+    <div id="reportRoot" style="display:none"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+ * AI 研究员数字足迹情报系统 — 前端应用
+ * 数据驱动：report 对象 -> 渲染 18 段报告
+ * 说明：真实「足迹发现 / 深度分析」需联网检索或由 WorkBuddy 执行；
+ *       本页面为系统界面 + 结构化报告引擎，示例数据为演示用（虚构）。
+ * ===================================================================== */
+'use strict';
+
+/* ---------- 常量 ---------- */
+var DEPTH = { Quick:1, Standard:2, Deep:3, Forensic:4 };
+var DEPTH_NAMES = {1:'Quick',2:'Standard',3:'Deep',4:'Forensic'};
+var CONF_TAG = { High:'high', Medium:'med', Low:'low', Unverified:'unv' };
+var CONF_CN  = { High:'高', Medium:'中', Low:'低', Unverified:'未验证' };
+var VERDICTS = {
+  'Exceptional':{cls:'v-exceptional',desc:'极高研究/技术价值，证据充分'},
+  'Strong Candidate':{cls:'v-strong',desc:'明显优势，值得重点接触'},
+  'Promising':{cls:'v-promising',desc:'潜力明显，仍需进一步验证'},
+  'Specialist':{cls:'v-specialist',desc:'在特定技术方向具有突出价值'},
+  'Watchlist':{cls:'v-watchlist',desc:'当前证据不足，但值得持续跟踪'},
+  'Insufficient Evidence':{cls:'v-insufficient',desc:'公开证据不足，不做能力判断'}
+};
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function barColor(v){ return v>=70?'c-good':(v>=40?'c-mid':'c-low'); }
+function num(v){ return v==null?'—':v; }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---------- 状态 ---------- */
+var currentDepth = 3;
+var currentReport = null;
+var currentDeepRequest = '';
+
+/* ---------- 示例数据（演示，虚构人物） ---------- */
+var SAMPLES = [
+  {
+    demo:true,
+    candidate:{ name:'沈砚 (Shen Yan)', institution:'澜舟大学 · 认知智能实验室', role:'PhD Candidate（第四年）', area:'多模态大模型对齐与评估', profiles:['github.com/shenyan-ml','scholar: 12 篇 / 引用 860','orcid.org/0000-0002-XXXX'] },
+    meta:{ date:'2026-08-15', depth:3, overall:81, confidence:'High' },
+    summary:{
+      currentRole:'认知智能实验室博士生，多模态对齐方向',
+      primaryArea:'多模态大模型对齐（RLHF / DPO）与自动评估',
+      researchLevel:'高（顶会一作 ×3）',
+      engineeringLevel:'高（自研训练与评估框架，开源 2.4k star）',
+      openSourceLevel:'高（核心库 maintainer）',
+      thinking:'问题定义强 · 一原理思维 · 系统观清晰',
+      momentum:'上升期，近 12 个月产出提速',
+      security:'持续强调评估纪律与红队测试',
+      workStyle:'自主研究 + 强工程 ownership + 文档规范',
+      overall:'Strong Candidate，岗位匹配度高',
+      confidence:'High'
+    },
+    bottomLine:[
+      {q:'核心能力',a:'多模态模型对齐方法设计 + 自动评估基础设施，兼具研究原创性与工程落地能力。'},
+      {q:'最稀缺能力',a:'能独立完成「方法提出 → 训练 → 评估 → 开源」全链路，这类复合能力在大团队中稀缺。'},
+      {q:'证据最充分',a:'顶会一作论文与其开源训练框架代码可交叉印证，工程能力有直接代码证据。'},
+      {q:'最大不确定性',a:'尚无工业级大规模集群部署的公开记录，生产化经验待面试验证。'},
+      {q:'为何接触',a:'若目标岗为「多模态对齐 / 安全评估」，其方向与能力曲线高度匹配，值得优先接触。'}
+    ],
+    footprintMap:[
+      {source:'Papers',account:'Google Scholar / arXiv',activity:'12 篇，一作 5 篇',range:'2023–2026',conf:'High',val:'高'},
+      {source:'GitHub',account:'github.com/shenyan-ml',activity:'18 个仓库，核心 3 个',range:'2022–2026',conf:'High',val:'高'},
+      {source:'Blog',account:'个人技术博客',activity:'6 篇长文',range:'2024–2026',conf:'Medium',val:'中'},
+      {source:'Talks',account:'NeurIPS/ACL 工作坊',activity:'2 场 talk',range:'2025',conf:'Medium',val:'中'},
+      {source:'Open Source',account:'align-eval（对齐评估框架）',activity:'maintainer',range:'2024–2026',conf:'High',val:'高'},
+      {source:'Social',account:'X / 公开技术社区',activity:'技术讨论',range:'2024–2026',conf:'Low',val:'低'}
+    ],
+    research:{
+      directions:{primary:'多模态大模型对齐（RLHF / DPO / 偏好优化）',secondary:'自动评估与奖励建模',emerging:'多模态可解释性与可靠性'},
+      scores:{depth:86,originality:80,difficulty:82,impact:74,independence:78},
+      evidence:'三篇一作分别提出偏好优化改进、多模态奖励模型校准、自动化红队评估，形成连续研究线；方法被后续工作引用并复现。'
+    },
+    engineering:[
+      {dim:'Coding',score:88,ev:'核心框架 Python/PyTorch 实现，代码结构清晰，测试覆盖率高',conf:'High'},
+      {dim:'Systems',score:80,ev:'自研多模态数据管线与分布式训练脚本',conf:'High'},
+      {dim:'ML Engineering',score:84,ev:'奖励模型训练与校准全流程',conf:'High'},
+      {dim:'Optimization',score:76,ev:'显存与吞吐优化，支撑大规模偏好数据训练',conf:'Medium'},
+      {dim:'Production',score:66,ev:'开源可用但未见大规模生产部署记录',conf:'Medium'}
+    ],
+    codeContribution:[
+      {repo:'align-eval',role:'Owner / Maintainer',commits:'612',prs:'48',depth:'高',impact:'2.4k star，被多个团队引用',conf:'High'},
+      {repo:'mm-pref-opt',role:'Core Contributor',commits:'210',prs:'19',depth:'中高',impact:'论文官方实现',conf:'High'},
+      {repo:'multimodal-rlhf',role:'PR Author',commits:'35',prs:'6',depth:'中',impact:'社区参与',conf:'Medium'}
+    ],
+    thinking:[
+      {dim:'Problem Framing',lvl:'strong',ev:'博客与论文均聚焦「奖励模型不可靠」这一真实瓶颈，而非堆模型规模'},
+      {dim:'First-Principles',lvl:'strong',ev:'从偏好数据分布偏差出发推导校准方法'},
+      {dim:'Empirical Rigor',lvl:'strong',ev:'多基准 + 消融 + 显著性检验齐备'},
+      {dim:'Systems Thinking',lvl:'moderate',ev:'理解数据-训练-评估链路，但集群级经验有限'},
+      {dim:'Trade-off',lvl:'moderate',ev:'讨论过成本与评估准确率取舍'},
+      {dim:'Skepticism',lvl:'strong',ev:'主动质疑公开 benchmark 的泄漏问题'},
+      {dim:'Abstraction',lvl:'strong',ev:'把具体校准问题抽象为通用奖励不确定性框架'},
+      {dim:'Independent',lvl:'strong',ev:'形成独立研究路线，非跟随热门'}
+    ],
+    trajectory:{
+      stages:[
+        {yr:'2022–2023',t:'早期：多模态表示学习',d:'入门多模态，跟随实验室方向，参与数据与实验'},
+        {yr:'2023–2024',t:'转向：对齐与偏好优化',d:'发现奖励模型瓶颈，转向对齐方向，产出第一篇一作'},
+        {yr:'2024–2025',t:'突破：校准 + 自动评估',d:'提出奖励校准方法与评估框架，开源 align-eval'},
+        {yr:'2025–2026',t:'当前：可靠性 + 红队',d:'聚焦多模态可靠性、红队与部署前安全评估'}
+      ],
+      notes:'研究速度近 12 个月显著提升；从跟随转向独立定义问题；协作对象从实验室扩展到外部研究组。'
+    },
+    communication:{ papers:{c:'高',p:'高',s:'清晰'}, talks:{q:'高',d:'高',a:'能回答尖锐问题'}, blogs:{o:'高',r:'高',d:'中'}, score:80 },
+    security:[
+      {dim:'Safety Awareness',ev:'论文强调对齐与安全',conf:'High'},
+      {dim:'Security Awareness',ev:'公开讨论对抗样本鲁棒性',conf:'Medium'},
+      {dim:'Risk Awareness',ev:'博客讨论部署后 failure mode',conf:'Medium'},
+      {dim:'Evaluation Discipline',ev:'自研评估框架强调可复现与红队',conf:'High'},
+      {dim:'Deployment Responsibility',ev:'强调部署前安全验证，但无大规模生产记录',conf:'Low'}
+    ],
+    securityPhilosophy:'从公开技术产物观察：持续强调模型评估纪律、红队测试与部署前安全验证；对鲁棒性与可靠性有可验证的工程倾向。',
+    workStyle:[
+      {dim:'Research Autonomy',ev:'独立定义研究问题并主导完成，非纯执行'},
+      {dim:'Collaboration',ev:'跨组合作，论文有稳定合作网络'},
+      {dim:'Engineering Ownership',ev:'长期维护开源框架，处理 issue 及时'},
+      {dim:'Open Source',ev:'主动开源并维护，社区响应积极'},
+      {dim:'Documentation',ev:'README 与 API 文档规范，复现文档齐全'},
+      {dim:'Experimental Rigor',ev:'实验可复现，发布复现脚本'},
+      {dim:'Communication',ev:'博客与 talk 表达清晰结构化'},
+      {dim:'Speed vs Rigor',ev:'偏好严谨，产出节奏稳定而非激进'},
+      {dim:'Academic vs Product',ev:'偏学术，但工程落地意识强'}
+    ],
+    compat:82,
+    contradictions:[
+      {claim:'简历称精通大规模分布式训练',a:'GitHub 有分布式脚本',b:'未见超大规模集群公开记录',conflict:'集群规模存疑',res:'标注为 Medium 置信度，面试验证'},
+      {claim:'早期方向与当前方向',a:'2022 多模态表示',b:'2024 后对齐',conflict:'方向变化',res:'属正常研究演化，非矛盾'}
+    ],
+    strengths:[
+      {s:'全链路复合能力',ev:'方法→训练→评估→开源全程可追溯',why:'对齐岗最稀缺的综合能力',conf:'High'},
+      {s:'独立研究路线',ev:'连续三篇一作沿同一主线推进',why:'说明能定义并坚持重要问题',conf:'High'},
+      {s:'工程与评估基础设施',ev:'align-eval 框架 2.4k star',why:'评估是行业公认短板',conf:'High'},
+      {s:'评估纪律与安全观',ev:'论文+博客+代码一致强调红队与可复现',why:'契合安全评估岗位',conf:'High'},
+      {s:'开源社区影响力',ev:'维护者角色，持续处理 PR',why:'可验证的长期 ownership',conf:'Medium'}
+    ],
+    weaknesses:{
+      verified:['尚无工业级生产部署的公开记录'],
+      gaps:['集群规模训练经验未知','跨团队领导经验未知'],
+      risks:['学术导向，产品化节奏需验证','近期专注单一方向，广度待确认']
+    },
+    evidenceChain:[
+      {id:'E01',src:'Paper',date:'2025',obs:'NeurIPS 一作：奖励模型校准方法',interp:'研究原创性与深度',conf:'High',grade:'A'},
+      {id:'E02',src:'GitHub',date:'2025',obs:'align-eval 612 commits',interp:'长期工程 ownership',conf:'High',grade:'A'},
+      {id:'E03',src:'Talk',date:'2025',obs:'工作坊 talk 与 QA',interp:'技术表达与深度',conf:'Medium',grade:'B'},
+      {id:'E04',src:'Blog',date:'2026',obs:'部署后 failure mode 长文',interp:'安全与风险意识',conf:'Medium',grade:'B'},
+      {id:'E05',src:'Social',date:'2026',obs:'公开技术讨论',interp:'社区活跃度',conf:'Low',grade:'D'}
+    ],
+    hiring:[
+      {dim:'Research',score:80,conf:'High'},
+      {dim:'Engineering',score:79,conf:'High'},
+      {dim:'Open Source',score:82,conf:'High'},
+      {dim:'Technical Thinking',score:83,conf:'Medium'},
+      {dim:'Research Momentum',score:84,conf:'Medium'},
+      {dim:'Communication',score:80,conf:'Medium'},
+      {dim:'Security Engineering',score:78,conf:'Medium'},
+      {dim:'Role Compatibility',score:82,conf:'Medium'}
+    ],
+    probes:[
+      {ev:'奖励模型校准方法（NeurIPS 2025 一作）',q:'这个方法最关键的假设是什么？若偏好分布假设不成立，你会如何重新设计？'},
+      {ev:'align-eval 框架核心模块',q:'为什么选择这个评估架构？当时权衡过哪些替代方案？'},
+      {ev:'强调部署前安全验证',q:'如果离线 benchmark 提升但部署后 failure mode 增加，你如何定位？'}
+    ],
+    verdict:'Strong Candidate'
+  },
+  {
+    demo:true,
+    candidate:{ name:'赵启 (Zhao Qi)', institution:'（未确认）', role:'（未确认）', area:'（未确认）', profiles:['仅提供一个姓名，无其他公开档案'] },
+    meta:{ date:'2026-08-15', depth:3, overall:null, confidence:'Unverified' },
+    summary:{
+      currentRole:'无法确认',
+      primaryArea:'无法确认',
+      researchLevel:'证据不足',
+      engineeringLevel:'证据不足',
+      openSourceLevel:'证据不足',
+      thinking:'证据不足',
+      momentum:'无法评估',
+      security:'Insufficient Evidence',
+      workStyle:'证据不足',
+      overall:'公开证据不足，不做能力判断',
+      confidence:'Unverified'
+    },
+    bottomLine:[
+      {q:'核心能力',a:'无法基于公开证据判断。'},
+      {q:'最稀缺能力',a:'无法判断。'},
+      {q:'证据最充分',a:'无——仅有一个无法解析的姓名。'},
+      {q:'最大不确定性',a:'几乎所有维度均为未知。'},
+      {q:'为何接触',a:'当前不建议进入面试流程，除非补充可定位的公开档案。'}
+    ],
+    footprintMap:[
+      {source:'Papers',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'},
+      {source:'GitHub',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'},
+      {source:'Blog',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'},
+      {source:'Talks',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'},
+      {source:'Open Source',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'},
+      {source:'Social',account:'—',activity:'未发现',range:'—',conf:'Unverified',val:'无'}
+    ],
+    research:{ directions:{primary:'Unknown',secondary:'Unknown',emerging:'Unknown'}, scores:{depth:null,originality:null,difficulty:null,impact:null,independence:null}, evidence:'未发现任何公开学术足迹。' },
+    engineering:[],
+    codeContribution:[],
+    thinking:[],
+    trajectory:{ stages:[], notes:'无足够数据构建时间序列。' },
+    communication:{ papers:{}, talks:{}, blogs:{}, score:null },
+    security:[],
+    securityPhilosophy:'Insufficient Evidence',
+    workStyle:[],
+    compat:null,
+    contradictions:[],
+    strengths:[],
+    weaknesses:{ verified:[], gaps:['所有维度均缺乏公开证据'], risks:['姓名可能为同名/化名，身份无法解析'] },
+    evidenceChain:[],
+    hiring:[
+      {dim:'Research',score:null,conf:'Unverified'},
+      {dim:'Engineering',score:null,conf:'Unverified'},
+      {dim:'Open Source',score:null,conf:'Unverified'},
+      {dim:'Technical Thinking',score:null,conf:'Unverified'},
+      {dim:'Research Momentum',score:null,conf:'Unverified'},
+      {dim:'Communication',score:null,conf:'Unverified'},
+      {dim:'Security Engineering',score:null,conf:'Unverified'},
+      {dim:'Role Compatibility',score:null,conf:'Unverified'}
+    ],
+    probes:[],
+    verdict:'Insufficient Evidence'
+  }
+];
+
+/* ---------- 分析引擎：从表单构建报告 ---------- */
+function buildReport(){
+  var name = document.getElementById('f-name').value.trim();
+  var inst = document.getElementById('f-inst').value.trim();
+  var role = document.getElementById('f-role').value.trim();
+  var area = document.getElementById('f-area').value.trim();
+  var profiles = document.getElementById('f-profiles').value.trim();
+  var pos = document.getElementById('f-pos').value.trim();
+  var rolearea = document.getElementById('f-rolearea').value.trim();
+  var skills = document.getElementById('f-skills').value.trim();
+
+  if(!name){
+    toast('请先填写候选人姓名');
+    return null;
+  }
+
+  var hasProfiles = profiles.length > 0;
+  var today = '2026-08-15';
+
+  // 解析 profile 行，构建 footprint map
+  var fmap = [];
+  function addF(src, acc, act, conf, val){ fmap.push({source:src, account:acc, activity:act, range:'—', conf:conf, val:val}); }
+  if(profiles){
+    var lines = profiles.split('\n').filter(function(l){return l.trim();});
+    var seen={};
+    lines.forEach(function(l){
+      l=l.trim();
+      if(/github\.com/i.test(l) && !seen.git){ seen.git=1; addF('GitHub', l, '待检索', 'Medium', '待验证'); }
+      else if(/scholar/i.test(l) && !seen.sch){ seen.sch=1; addF('Papers', l, '待检索', 'Medium', '待验证'); }
+      else if(/orcid/i.test(l) && !seen.orcid){ seen.orcid=1; addF('Papers', l, '待检索', 'High', '待验证'); }
+      else if(/^https?:\/\//i.test(l) && !seen.web){ seen.web=1; addF('Blog', l, '待检索', 'Medium', '待验证'); }
+      else { addF('Social', l, '待检索', 'Low', '低'); }
+    });
+  } else {
+    addF('Papers','—','未提供档案，无法发现','Unverified','无');
+    addF('GitHub','—','未提供档案，无法发现','Unverified','无');
+  }
+
+  // 有 profile 则给一个"骨架 + 证据不足"的诚实报告
+  var r = {
+    demo:false,
+    candidate:{ name:name, institution:inst||'（未填写）', role:role||'（未填写）', area:area||'（未填写）', profiles:profiles?profiles.split('\n').filter(function(l){return l.trim();}):[] },
+    meta:{ date:today, depth:currentDepth, overall:null, confidence:'Unverified' },
+    summary:{
+      currentRole:role||'未提供',
+      primaryArea:area||'未提供',
+      researchLevel:'证据不足',
+      engineeringLevel:'证据不足',
+      openSourceLevel:'证据不足',
+      thinking:'证据不足',
+      momentum:'无法评估',
+      security:'Insufficient Evidence',
+      workStyle:'证据不足',
+      overall:'结构化骨架已生成，真实足迹发现需接入检索服务',
+      confidence:'Unverified'
+    },
+    bottomLine:[
+      {q:'核心能力',a:'待联网检索后判断。'},
+      {q:'最稀缺能力',a:'待验证。'},
+      {q:'证据最充分',a:hasProfiles?'已提供公开档案，可作为身份解析起点':'无——未提供任何公开档案。'},
+      {q:'最大不确定性',a:'绝大多数维度仍未知，需真实检索。'},
+      {q:'为何接触',a:'暂无依据，建议补充档案或交由 AI 分析执行深度检索。'}
+    ],
+    footprintMap:fmap,
+    research:{ directions:{primary:area||'Unknown',secondary:'Unknown',emerging:'Unknown'}, scores:{depth:null,originality:null,difficulty:null,impact:null,independence:null}, evidence:'尚未执行深度检索，无法给出研究能力证据。' },
+    engineering:[],
+    codeContribution:[],
+    thinking:[],
+    trajectory:{ stages:[], notes:'无足够数据。' },
+    communication:{ papers:{}, talks:{}, blogs:{}, score:null },
+    security:[],
+    securityPhilosophy:'Insufficient Evidence',
+    workStyle:[],
+    compat:null,
+    contradictions:[],
+    strengths:[],
+    weaknesses:{ verified:[], gaps:['研究 / 工程 / 开源 / 思维 / 轨迹等维度均缺乏公开证据'], risks:['身份尚未解析，存在同名误匹配风险'] },
+    evidenceChain:[],
+    hiring:[
+      {dim:'Research',score:null,conf:'Unverified'},
+      {dim:'Engineering',score:null,conf:'Unverified'},
+      {dim:'Open Source',score:null,conf:'Unverified'},
+      {dim:'Technical Thinking',score:null,conf:'Unverified'},
+      {dim:'Research Momentum',score:null,conf:'Unverified'},
+      {dim:'Communication',score:null,conf:'Unverified'},
+      {dim:'Security Engineering',score:null,conf:'Unverified'},
+      {dim:'Role Compatibility',score:null,conf:'Unverified'}
+    ],
+    probes:[],
+    verdict:'Insufficient Evidence'
+  };
+  return r;
+}
+
+/* ---------- 章节深度门槛 ---------- */
+var SECS = [
+  {id:'sec1', num:1, title:'Executive Summary', depth:1},
+  {id:'sec2', num:2, title:'Digital Footprint Map', depth:1},
+  {id:'sec3', num:3, title:'Research Capability', depth:2},
+  {id:'sec4', num:4, title:'Engineering Capability', depth:2},
+  {id:'sec5', num:5, title:'Code Contribution Analysis', depth:3},
+  {id:'sec6', num:6, title:'Research Thinking Profile', depth:3},
+  {id:'sec7', num:7, title:'Research Trajectory', depth:2},
+  {id:'sec8', num:8, title:'Technical Communication', depth:2},
+  {id:'sec9', num:9, title:'AI Safety & Security', depth:3},
+  {id:'sec10', num:10, title:'Work-Style Signals', depth:2},
+  {id:'sec11', num:11, title:'Contradiction Analysis', depth:4},
+  {id:'sec12', num:12, title:'Strengths', depth:1},
+  {id:'sec13', num:13, title:'Weaknesses / Unknowns', depth:2},
+  {id:'sec14', num:14, title:'Evidence Chain', depth:3},
+  {id:'sec15', num:15, title:'Overall Score', depth:2},
+  {id:'sec16', num:16, title:'Hiring-Relevant Summary', depth:2},
+  {id:'sec17', num:17, title:'Interview Probes', depth:3},
+  {id:'sec18', num:18, title:'Final Verdict', depth:1}
+];
+
+/* ---------- 渲染 ---------- */
+function confTag(c){ if(!c) return ''; return '<span class="tag '+CONF_TAG[c]+'">'+CONF_CN[c]+'</span>'; }
+function gradeTag(g){ return g?'<span class="grade '+g+'">'+g+'</span>':''; }
+function scorebar(lab, val){
+  var v = (val==null)?0:val;
+  var txt = (val==null)?'—':val;
+  return '<div class="scorebar"><div class="lab">'+esc(lab)+'</div><div class="track"><div class="fill '+barColor(v)+'" data-w="'+v+'"></div></div><div class="num">'+txt+'</div></div>';
+}
+function lvlTag(l){ var m={strong:'strong',moderate:'moderate',limited:'limited'}[l]||'limited'; var t={strong:'Strong',moderate:'Moderate',limited:'Limited'}[l]||'Limited'; return '<span class="lvl '+m+'">'+t+'</span>'; }
+
+function render(r){
+  currentReport = r;
+  document.getElementById('emptyState').style.display='none';
+  var root = document.getElementById('reportRoot');
+  root.style.display='block';
+  var d = currentDepth;
+  var html = '';
+
+  // Hero
+  var v = r.verdict;
+  var vinfo = VERDICTS[v] || VERDICTS['Insufficient Evidence'];
+  var flagTxt;
+  if(r.demo) flagTxt = '演示数据（虚构人物）— 用于展示报告结构，非真实分析结论';
+  else if(r.retrieved) flagTxt = '真实检索结果 — 已联网获取数字足迹；研究深度/思维等需 AI 深度分析';
+  else flagTxt = '结构化骨架报告 — 未连接检索服务（启动 server.js 后从 localhost:8787 访问可真实检索）';
+
+  html += '<section class="hero"><div class="hero-top">'+
+    '<div class="hero-avatar">'+esc((r.candidate.name||'?').charAt(0))+'</div>'+
+    '<div class="hero-info">'+
+      '<div class="hero-name">'+esc(r.candidate.name)+'</div>'+
+      '<div class="hero-meta">'+
+        '<span>'+esc(r.candidate.institution||'')+'</span>'+
+        '<span>'+esc(r.candidate.role||'')+'</span>'+
+        '<span>'+esc(r.candidate.area||'')+'</span>'+
+      '</div>'+
+      '<div class="hero-badges">'+
+        '<span class="verdict-pill">'+esc(v)+'</span>'+
+        (r.meta.overall!=null?'<span class="score-chip">综合 '+(r.meta.overall)+' / 100</span>':'')+
+        '<span class="verdict-pill">置信度 '+CONF_CN[r.meta.confidence]+'</span>'+
+        '<span class="verdict-pill">'+DEPTH_NAMES[d]+'</span>'+
+      '</div>'+
+    '</div></div>'+
+    '<div class="demo-flag">'+flagTxt+'</div>'+
+    '</section>';
+
+  // 检索 caveats 提示
+  if(r.caveats && r.caveats.length){
+    html += '<div style="background:#fff4e6;border:1px solid #ffd8a8;border-radius:12px;padding:12px 16px;font-size:12.5px;color:#8a4b0a">';
+    r.caveats.forEach(function(c){ html += '<div style="margin:2px 0">注意：'+esc(c)+'</div>'; });
+    html += '</div>';
+  }
+
+  // Section nav
+  html += '<nav class="section-nav" id="sectionNav">';
+  SECS.forEach(function(s){
+    if(s.depth<=d) html += '<a href="#'+s.id+'">'+s.num+'. '+esc(s.title)+'</a>';
+  });
+  html += '</nav>';
+
+  // Sections
+  SECS.forEach(function(s){
+    if(s.depth>d) return;
+    html += '<section class="sec" id="'+s.id+'">'+
+      '<div class="sec-head" onclick="toggleSec(this)"><span class="sec-num">'+s.num+'</span><h2>'+s.num+'. '+esc(s.title)+'</h2><span class="chev">▾</span></div>'+
+      '<div class="sec-body">'+renderBody(s.num, r)+'</div></section>';
+  });
+
+  root.innerHTML = html;
+
+  // animate scorebars
+  setTimeout(function(){
+    root.querySelectorAll('.fill').forEach(function(el){
+      el.style.width = (parseFloat(el.getAttribute('data-w'))||0)+'%';
+    });
+  }, 60);
+
+  // radar
+  var radarBox = document.getElementById('radarBox');
+  if(radarBox) drawRadar(radarBox, r);
+  root.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function toggleSec(head){ head.parentElement.classList.toggle('collapsed'); }
+
+/* ---------- 各段 body ---------- */
+function renderBody(n, r){
+  switch(n){
+    case 1: return renderS1(r);
+    case 2: return renderS2(r);
+    case 3: return renderS3(r);
+    case 4: return renderS4(r);
+    case 5: return renderS5(r);
+    case 6: return renderS6(r);
+    case 7: return renderS7(r);
+    case 8: return renderS8(r);
+    case 9: return renderS9(r);
+    case 10: return renderS10(r);
+    case 11: return renderS11(r);
+    case 12: return renderS12(r);
+    case 13: return renderS13(r);
+    case 14: return renderS14(r);
+    case 15: return renderS15(r);
+    case 16: return renderS16(r);
+    case 17: return renderS17(r);
+    case 18: return renderS18(r);
+    default: return '';
+  }
+}
+
+function renderS1(r){
+  var s=r.summary; var h='<div class="kv">';
+  [['候选人',r.candidate.name],['当前角色',s.currentRole],['主要研究方向',s.primaryArea],
+   ['研究水平',s.researchLevel],['工程水平',s.engineeringLevel],['开源水平',s.openSourceLevel],
+   ['技术思维',s.thinking],['研究动能',s.momentum],['安全工程观',s.security],
+   ['工作方式信号',s.workStyle],['总体评估',s.overall],['证据置信度',s.confidence]
+  ].forEach(function(k){h+='<div class="k">'+k[0]+'</div><div class="v">'+esc(k[1])+'</div>';});
+  h+='</div><div class="bq" style="margin-top:14px"><b>Bottom Line</b></div>';
+  h+='<div style="margin-top:6px">';
+  r.bottomLine.forEach(function(b,i){h+='<div class="bl-item"><span class="bl-n">'+(i+1)+'</span><span class="bl-q">'+esc(b.q)+'</span><span class="bl-a">'+esc(b.a)+'</span></div>';});
+  h+='</div>';
+  return h;
+}
+function renderS2(r){
+  if(!r.footprintMap.length) return '<div class="muted">未发现数字足迹。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Account / Profile</th><th>Activity</th><th>Time Range</th><th>Identity Confidence</th><th>Evidence Value</th></tr></thead><tbody>';
+  r.footprintMap.forEach(function(f){h+='<tr><td><b>'+esc(f.source)+'</b></td><td>'+esc(f.account)+'</td><td>'+esc(f.activity)+'</td><td>'+esc(f.range)+'</td><td>'+confTag(f.conf)+'</td><td>'+esc(f.val)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  h+='<div class="subtle-note">身份解析原则：仅在有充分证据时归并跨平台账号，否则标注 Unverified。</div>';
+  return h;
+}
+function renderS3(r){
+  var h='<div class="kv"><div class="k">Primary</div><div class="v">'+esc(r.research.directions.primary)+'</div>'+
+  '<div class="k">Secondary</div><div class="v">'+esc(r.research.directions.secondary)+'</div>'+
+  '<div class="k">Emerging</div><div class="v">'+esc(r.research.directions.emerging)+'</div></div>';
+  h+='<div style="margin-top:16px">';
+  var s=r.research.scores;
+  h+=scorebar('Research Depth',s.depth);
+  h+=scorebar('Originality',s.originality);
+  h+=scorebar('Technical Difficulty',s.difficulty);
+  h+=scorebar('Research Impact',s.impact);
+  h+=scorebar('Research Independence',s.independence);
+  h+='</div>';
+  h+='<div class="subtle-note">'+esc(r.research.evidence)+'</div>';
+  return h;
+}
+function renderS4(r){
+  if(!r.engineering.length) return '<div class="muted">工程能力证据不足。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dimension</th><th class="num">Score</th><th>Evidence</th><th>Confidence</th></tr></thead><tbody>';
+  r.engineering.forEach(function(e){h+='<tr><td><b>'+esc(e.dim)+'</b></td><td class="num">'+num(e.score)+'</td><td>'+esc(e.ev)+'</td><td>'+confTag(e.conf)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  return h;
+}
+function renderS5(r){
+  if(!r.codeContribution.length) return '<div class="muted">未发现可归因的代码贡献。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Repository</th><th>Role</th><th class="num">Commits</th><th class="num">PRs</th><th>Tech Depth</th><th>Impact</th><th>Confidence</th></tr></thead><tbody>';
+  r.codeContribution.forEach(function(c){h+='<tr><td><b>'+esc(c.repo)+'</b></td><td>'+esc(c.role)+'</td><td class="num">'+esc(c.commits)+'</td><td class="num">'+esc(c.prs)+'</td><td>'+esc(c.depth)+'</td><td>'+esc(c.impact)+'</td><td>'+confTag(c.conf)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  h+='<div class="subtle-note">归因纪律：论文署名 ≠ 核心贡献；GitHub Owner ≠ 核心开发者；Star ≠ 技术贡献。</div>';
+  return h;
+}
+function renderS6(r){
+  if(!r.thinking.length) return '<div class="muted">思维模式证据不足。</div>';
+  var h='';
+  r.thinking.forEach(function(t){h+='<div class="think-row"><div class="dim">'+esc(t.dim)+'</div><div class="ev">'+lvlTag(t.lvl)+'<div style="margin-top:4px">'+esc(t.ev)+'</div></div></div>';});
+  h+='<div class="subtle-note">仅描述「公开工作产物中表现出的思维模式」，不做人格或心理诊断。</div>';
+  return h;
+}
+function renderS7(r){
+  if(!r.trajectory.stages.length) return '<div class="muted">'+esc(r.trajectory.notes||'无足够数据构建轨迹。')+'</div>';
+  var h='<div class="timeline">';
+  r.trajectory.stages.forEach(function(s){h+='<div class="tl-item"><div class="yr">'+esc(s.yr)+'</div><div class="tl-title">'+esc(s.t)+'</div><div class="tl-desc">'+esc(s.d)+'</div></div>';});
+  h+='</div><div class="subtle-note">'+esc(r.trajectory.notes)+'</div>';
+  return h;
+}
+function renderS8(r){
+  var c=r.communication; if(!c) return '<div class="muted">证据不足。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>渠道</th><th>Clarity</th><th>Precision/Depth</th><th>Structure/Reasoning</th></tr></thead><tbody>';
+  if(c.papers && c.papers.c) h+='<tr><td><b>Papers</b></td><td>'+esc(c.papers.c)+'</td><td>'+esc(c.papers.p)+'</td><td>'+esc(c.papers.s)+'</td></tr>';
+  if(c.talks && c.talks.q) h+='<tr><td><b>Talks</b></td><td>'+esc(c.talks.q)+'</td><td>'+esc(c.talks.d)+'</td><td>'+esc(c.talks.a)+'</td></tr>';
+  if(c.blogs && c.blogs.o) h+='<tr><td><b>Blogs</b></td><td>'+esc(c.blogs.o)+'</td><td>'+esc(c.blogs.r)+'</td><td>'+esc(c.blogs.d)+'</td></tr>';
+  h+='</tbody></table></div>';
+  h+=scorebar('Technical Communication Score', c.score);
+  return h;
+}
+function renderS9(r){
+  if(!r.security.length) return '<div class="muted">安全/安全工程证据不足。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dimension</th><th>Evidence</th><th>Confidence</th></tr></thead><tbody>';
+  r.security.forEach(function(s){h+='<tr><td><b>'+esc(s.dim)+'</b></td><td>'+esc(s.ev)+'</td><td>'+confTag(s.conf)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  h+='<div class="bq"><b>Observed Security Philosophy</b><div style="margin-top:4px">'+esc(r.securityPhilosophy)+'</div></div>';
+  return h;
+}
+function renderS10(r){
+  if(!r.workStyle.length) return '<div class="muted">工作方式信号证据不足。</div>';
+  var h='';
+  r.workStyle.forEach(function(w){h+='<div class="think-row"><div class="dim">'+esc(w.dim)+'</div><div class="ev">'+esc(w.ev)+'</div></div>';});
+  if(r.compat!=null) h+='<div style="margin-top:12px">'+scorebar('Role-Relevant Compatibility', r.compat)+'</div>';
+  h+='<div class="subtle-note">基于可观察工作行为（Observed Work Behavior），非人格猜测。</div>';
+  return h;
+}
+function renderS11(r){
+  if(!r.contradictions.length) return '<div class="muted">未发现显著不一致（或证据不足以判定）。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Claim</th><th>Evidence A</th><th>Evidence B</th><th>Conflict</th><th>Resolution</th></tr></thead><tbody>';
+  r.contradictions.forEach(function(c){h+='<tr><td>'+esc(c.claim)+'</td><td>'+esc(c.a)+'</td><td>'+esc(c.b)+'</td><td>'+esc(c.conflict)+'</td><td>'+esc(c.resolution)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  return h;
+}
+function renderS12(r){
+  if(!r.strengths.length) return '<div class="muted">证据不足以列出优势。</div>';
+  var h='';
+  r.strengths.forEach(function(s,i){h+='<div class="list-item"><div class="tt">'+(i+1)+'. '+esc(s.s)+' '+confTag(s.conf)+'</div><div class="ev">证据：'+esc(s.ev)+'</div><div class="why">为何重要：'+esc(s.why)+'</div></div>';});
+  return h;
+}
+function renderS13(r){
+  var w=r.weaknesses; var h='';
+  h+='<div class="bq bad"><b>Verified Weakness（有充分证据）</b><ul style="margin:6px 0 0 18px">'+(w.verified.length?w.verified.map(function(x){return '<li>'+esc(x)+'</li>';}).join(''):'<li>无</li>')+'</ul></div>';
+  h+='<div class="bq"><b>Evidence Gap（无足够公开证据）</b><ul style="margin:6px 0 0 18px">'+(w.gaps.length?w.gaps.map(function(x){return '<li>'+esc(x)+'</li>';}).join(''):'<li>无</li>')+'</ul></div>';
+  h+='<div class="bq warn"><b>Potential Risk（值得进一步验证）</b><ul style="margin:6px 0 0 18px">'+(w.risks.length?w.risks.map(function(x){return '<li>'+esc(x)+'</li>';}).join(''):'<li>无</li>')+'</ul></div>';
+  h+='<div class="subtle-note">禁止把「没有公开证据」写成「不具备该能力」。</div>';
+  return h;
+}
+function renderS14(r){
+  if(!r.evidenceChain.length) return '<div class="muted">无证据链（证据不足）。</div>';
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Source</th><th>Date</th><th>Observation</th><th>Interpretation</th><th>Confidence</th><th>Grade</th></tr></thead><tbody>';
+  r.evidenceChain.forEach(function(e){h+='<tr><td>'+esc(e.id)+'</td><td>'+esc(e.src)+'</td><td>'+esc(e.date)+'</td><td>'+esc(e.obs)+'</td><td>'+esc(e.interp)+'</td><td>'+confTag(e.conf)+'</td><td>'+gradeTag(e.grade)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  h+='<div class="subtle-note">证据等级：A=直接证据 / B=强佐证 / C=间接 / D=弱信号 / U=未验证。</div>';
+  return h;
+}
+function renderS15(r){
+  var h='<div class="chart-wrap">';
+  h+='<div class="radar-box"><svg id="radarBox" width="300" height="300" viewBox="0 0 300 300"></svg></div>';
+  h+='<div class="legend" id="radarLegend"></div></div>';
+  h+='<div class="subtle-note">权重：Research 30% / Engineering 25% / Open Source 10% / Thinking 15% / Momentum 10% / Communication 5% / Security 5%。</div>';
+  return h;
+}
+function renderS16(r){
+  var h='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dimension</th><th class="num">Score</th><th>Confidence</th></tr></thead><tbody>';
+  r.hiring.forEach(function(x){h+='<tr><td><b>'+esc(x.dim)+'</b></td><td class="num">'+num(x.score)+'</td><td>'+confTag(x.conf)+'</td></tr>';});
+  h+='</tbody></table></div>';
+  return h;
+}
+function renderS17(r){
+  if(!r.probes.length) return '<div class="muted">证据不足，暂无法生成针对性面试问题。</div>';
+  var h='';
+  r.probes.forEach(function(p){h+='<div class="probe"><div class="pe">证据：'+esc(p.ev)+'</div><div class="pq">'+esc(p.q)+'</div></div>';});
+  return h;
+}
+function renderS18(r){
+  var v=r.verdict; var info=VERDICTS[v]||VERDICTS['Insufficient Evidence'];
+  return '<div class="verdict-box '+info.cls+'"><div class="v-label">Final Verdict</div><div class="v-value">'+esc(v)+'</div><div class="v-desc">'+esc(info.desc)+'</div></div>';
+}
+
+/* ---------- 雷达图 ---------- */
+function drawRadar(box, r){
+  var dims = ['研究','工程','开源','思维','动能','表达','安全'];
+  var vals = [
+    r.hiring[0].score, r.hiring[1].score, r.hiring[2].score, r.hiring[3].score,
+    r.hiring[4].score, r.hiring[5].score, r.hiring[6].score
+  ];
+  var cx=150, cy=150, R=105, N=7;
+  function pt(i, rr){ var a=Math.PI/2 + i*2*Math.PI/N; return [cx+rr*Math.cos(a), cy-rr*Math.sin(a)]; }
+  var svg='';
+  // grid rings
+  for(var ring=1; ring<=4; ring++){
+    var rr=R*ring/4; var pts='';
+    for(var i=0;i<N;i++){ var p=pt(i,rr); pts+=p[0]+','+p[1]+' '; }
+    svg+='<polygon points="'+pts.trim()+'" fill="none" stroke="#e3e8f0" stroke-width="1"/>';
+  }
+  // spokes
+  for(var j=0;j<N;j++){ var pp=pt(j,R); svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pp[0]+'" y2="'+pp[1]+'" stroke="#e3e8f0" stroke-width="1"/>'; }
+  // labels
+  var short=['研究','工程','开源','思维','动能','表达','安全'];
+  for(var k=0;k<N;k++){ var lp=pt(k,R+20); svg+='<text x="'+lp[0]+'" y="'+lp[1]+'" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#4a5568">'+short[k]+'</text>'; }
+  // data polygon
+  var hasData = vals.some(function(v){return v!=null;});
+  if(hasData){
+    var dpts='';
+    for(var m=0;m<N;m++){ var vv=(vals[m]==null)?0:Math.max(2,vals[m]); var rr2=R*vv/100; var pp2=pt(m,rr2); dpts+=pp2[0]+','+pp2[1]+' '; }
+    svg+='<polygon points="'+dpts.trim()+'" fill="rgba(76,110,245,.28)" stroke="#4c6ef5" stroke-width="2" stroke-linejoin="round"/>';
+    for(var n=0;n<N;n++){ var vv2=(vals[n]==null)?0:Math.max(2,vals[n]); var rr3=R*vv2/100; var pp3=pt(n,rr3); svg+='<circle cx="'+pp3[0]+'" cy="'+pp3[1]+'" r="3.5" fill="#4c6ef5"/>'; }
+  }
+  box.innerHTML = svg;
+  var lg=document.getElementById('radarLegend');
+  if(lg){
+    var colors=['#2f9e44','#4c6ef5','#7048e8','#f0a020','#e8590c','#12b886','#868e96'];
+    var lh='';
+    short.forEach(function(s,idx){ lh+='<div class="lg"><span class="sw" style="background:'+colors[idx]+'"></span>'+s+(vals[idx]!=null?'<b>'+vals[idx]+'</b>':'<b>—</b>')+'</div>'; });
+    lg.innerHTML=lh;
+  }
+}
+
+/* ---------- 分析进度动画 ---------- */
+var STEP_NAMES = ['发现数字足迹','身份解析','验证贡献','交叉验证','生成报告'];
+function runProgress(){
+  return new Promise(function(resolve){
+    var p=document.getElementById('progress'); p.classList.add('show');
+    var box=document.getElementById('steps'); box.innerHTML='';
+    STEP_NAMES.forEach(function(n){ box.innerHTML+='<div class="step"><span class="dot"></span><span>'+n+'</span></div>'; });
+    var steps=box.querySelectorAll('.step'); var i=0;
+    function next(){
+      if(i<steps.length){
+        steps[i].classList.add('active');
+        if(i>0){ steps[i-1].classList.remove('active'); steps[i-1].classList.add('done'); steps[i-1].querySelector('.dot').textContent='✓'; }
+        i++;
+        setTimeout(next, 300);
+      } else {
+        setTimeout(resolve, 150);
+      }
+    }
+    next();
+  });
+}
+function hideProgress(){ document.getElementById('progress').classList.remove('show'); }
+
+/* ---------- 事件 ---------- */
+function loadSample(idx){
+  currentDepth = 3;
+  syncDepthButtons();
+  runProgress().then(function(){ hideProgress(); render(SAMPLES[idx]); });
+}
+function analyze(){
+  var name = document.getElementById('f-name').value.trim();
+  if(!name){ toast('请先填写候选人姓名'); return; }
+  var payload = {
+    name: name,
+    institution: document.getElementById('f-inst').value.trim(),
+    role: document.getElementById('f-role').value.trim(),
+    area: document.getElementById('f-area').value.trim(),
+    profiles: document.getElementById('f-profiles').value.trim(),
+    position: document.getElementById('f-pos').value.trim(),
+    rolearea: document.getElementById('f-rolearea').value.trim(),
+    skills: document.getElementById('f-skills').value.trim(),
+    depth: currentDepth
+  };
+  var prog = runProgress();
+  var dataP = fetchBackend(payload).then(
+    function(d){ return {ok:true, d:d}; },
+    function(e){ return {ok:false, e:e}; }
+  );
+  Promise.all([prog, dataP]).then(function(res){
+    hideProgress();
+    var result = res[1];
+    if(result.ok){
+      var r = realToReport(result.d);
+      r.retrieved = true;
+      currentDeepRequest = result.d.deep_analysis_request || '';
+      render(r);
+      var idc = result.d.identity && result.d.identity.confidence;
+      toast('真实检索完成（身份置信度：' + (idc||'未解析') + '）');
+    } else {
+      currentDeepRequest = '';
+      var r = buildReport();
+      if(r){ r.retrieved = false; render(r); toast('未连接检索服务，已生成本地骨架（启动 server.js 后可真实检索）'); }
+    }
+  });
+}
+
+/* ---------- 调用后端真实检索 ---------- */
+function fetchBackend(payload){
+  return new Promise(function(resolve, reject){
+    var controller = new AbortController();
+    var t = setTimeout(function(){ controller.abort(); }, 45000);
+    fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    }).then(function(resp){
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.json();
+    }).then(function(data){
+      clearTimeout(t);
+      if(data && data.identity) resolve(data);
+      else reject(new Error('unexpected response'));
+    }).catch(function(e){
+      clearTimeout(t);
+      reject(e);
+    });
+  });
+}
+
+/* ---------- 把后端真实检索结果映射为 report 对象 ---------- */
+function impactRef(q){
+  if(!q) return null;
+  var c = q.cited_by || 0;
+  if(c >= 50000) return 90;
+  if(c >= 10000) return 82;
+  if(c >= 5000) return 75;
+  if(c >= 1000) return 68;
+  if(c >= 500) return 60;
+  if(c >= 100) return 50;
+  if(c >= 10) return 40;
+  return 25;
+}
+function realToReport(data){
+  var id = data.identity || {};
+  var match = id.match || null;
+  var github = data.github || null;
+  var quant = data.quant || null;
+  var papers = data.papers || [];
+  var conf = (data.meta && data.meta.confidence) || 'Unverified';
+  var name = (data.candidate && data.candidate.name) || '';
+  var inst = (data.candidate && data.candidate.institution) || '';
+
+  var summary = {
+    currentRole: '（自动检索未覆盖）',
+    primaryArea: '（需 AI 从论文/方向推断）',
+    researchLevel: quant ? 'OpenAlex ' + quant.works_count + ' 篇，h-index ' + (quant.h_index != null ? quant.h_index : '—') + '，被引 ' + quant.cited_by : '证据不足',
+    engineeringLevel: github ? 'GitHub ' + github.public_repos + ' 公开仓库（身份 ' + (github.identity_confidence || 'Low') + ' 置信度）' : '证据不足',
+    openSourceLevel: (github && github.repos && github.repos.length) ? 'GitHub ' + github.repos.length + ' 个公开仓库（需代码审查）' : '证据不足',
+    thinking: '需 AI 深度分析',
+    momentum: '需 AI 深度分析',
+    security: '需 AI 深度分析',
+    workStyle: '需 AI 深度分析',
+    overall: id.resolved ? '身份已解析（' + conf + '），自动检索完成量化足迹，深度分析待 AI 执行' : '身份未解析，公开证据不足',
+    confidence: conf
+  };
+
+  var bottomLine = [
+    {q:'核心能力', a: quant ? '已确认真实学术足迹：' + quant.works_count + ' 篇论文，h-index ' + (quant.h_index != null ? quant.h_index : '—') + '，被引 ' + quant.cited_by + '。' : '公开学术足迹未确认。'},
+    {q:'最稀缺能力', a:'自动检索无法判断，需 AI 深度分析。'},
+    {q:'证据最充分', a:'学术量化指标与论文列表（OpenAlex 直接证据）。'},
+    {q:'最大不确定性', a: (id.confidence === 'Low' ? '身份匹配置信度低，可能存在同名误匹配；' : '') + '研究深度/技术思维/安全观等需 AI 分析。'},
+    {q:'为何接触', a:'需结合目标岗位与深度分析进一步判断。'}
+  ];
+
+  var fmap = [];
+  if(match) fmap.push({source:'OpenAlex', account:match.name, activity: quant ? quant.works_count+' 篇 / h-index '+(quant.h_index!=null?quant.h_index:'—') : '—', range:'—', conf:conf, val:'高'});
+  (data.cross_validation && data.cross_validation.semantic_scholar || []).forEach(function(a){ fmap.push({source:'Semantic Scholar', account:a.name, activity:'身份交叉验证', range:'—', conf:'Medium', val:'中'}); });
+  (data.cross_validation && data.cross_validation.dblp || []).forEach(function(a){ fmap.push({source:'DBLP', account:a.name, activity:'身份交叉验证', range:'—', conf:'Medium', val:'中'}); });
+  if(github) fmap.push({source:'GitHub', account:github.login, activity: github.public_repos+' 仓库', range:'—', conf: (github.identity_confidence==='Medium'?'Medium':'Low'), val:'中'});
+  (data.errors || []).forEach(function(e){ fmap.push({source:e.source+'（失败）', account:'—', activity:e.error, range:'—', conf:'Unverified', val:'无'}); });
+  if(!fmap.length) fmap.push({source:'Papers', account:'—', activity:'未发现', range:'—', conf:'Unverified', val:'无'});
+
+  var research = {
+    directions: { primary:'（需 AI 从论文推断）', secondary:'—', emerging:'—' },
+    scores: { depth:null, originality:null, difficulty:null, impact: impactRef(quant), independence:null },
+    evidence: quant ? '自动量化：被引 ' + quant.cited_by + '，h-index ' + (quant.h_index != null ? quant.h_index : '—') + '，i10 ' + (quant.i10_index != null ? quant.i10_index : '—') + '。此评分仅为「引用影响力」参考，不等同于研究深度/原创性。' : '证据不足。'
+  };
+
+  var engineering = [];
+  if(github){
+    engineering.push({dim:'Coding', score:null, ev:'GitHub 有 ' + github.public_repos + ' 个公开仓库（Star 数不等同于代码贡献，需代码级审查）', conf:(github.identity_confidence==='Medium'?'Medium':'Low')});
+    engineering.push({dim:'Production', score:null, ev:'证据不足（无生产部署公开记录）', conf:'Unverified'});
+  }
+
+  var code = [];
+  if(github && github.repos && github.repos.length){
+    github.repos.forEach(function(rp){
+      code.push({repo:rp.name, role:'Owner（待确认）', commits:'—', prs:'—', depth:'待审查', impact:(rp.stars||0)+' star', conf:(github.identity_confidence==='Medium'?'Medium':'Low')});
+    });
+  }
+
+  var ev = [];
+  var idx = 1;
+  function pad(n){ return (n<10?'0':'')+n; }
+  if(match && match.url){ ev.push({id:'E'+pad(idx++), src:'OpenAlex', date:'—', obs:'作者档案：'+match.name, interp:'身份解析（置信度 '+conf+'）', conf:conf, grade:(conf==='High'?'A':'B')}); }
+  papers.slice(0,3).forEach(function(p){
+    ev.push({id:'E'+pad(idx++), src:'Paper', date:String(p.year||'—'), obs:p.title, interp:'真实论文（被引 '+(p.citations||0)+'）', conf:'High', grade:'A'});
+  });
+  if(github){ ev.push({id:'E'+pad(idx++), src:'GitHub', date:'—', obs:github.html_url, interp:'工程足迹（身份置信度 '+github.identity_confidence+'）', conf:(github.identity_confidence==='Medium'?'Medium':'Low'), grade:'C'}); }
+
+  var risks = [];
+  if(id.confidence === 'Low') risks.push('身份匹配置信度低，可能存在同名误匹配');
+  if(github && github.identity_confidence !== 'Medium') risks.push('GitHub 身份需人工确认');
+
+  var weaknesses = {
+    verified: [],
+    gaps: ['研究深度/原创性/技术思维/轨迹/安全观/工作方式需 AI 深度分析', '代码质量需人工审查'],
+    risks: risks
+  };
+
+  var hiring = [
+    {dim:'Research', score:null, conf:conf},
+    {dim:'Engineering', score:null, conf: github ? 'Low' : 'Unverified'},
+    {dim:'Open Source', score:null, conf: github ? 'Low' : 'Unverified'},
+    {dim:'Technical Thinking', score:null, conf:'Unverified'},
+    {dim:'Research Momentum', score:null, conf:'Unverified'},
+    {dim:'Communication', score:null, conf:'Unverified'},
+    {dim:'Security Engineering', score:null, conf:'Unverified'},
+    {dim:'Role Compatibility', score:null, conf:'Unverified'}
+  ];
+
+  var verdict;
+  if(!id.resolved) verdict = 'Insufficient Evidence';
+  else if(conf === 'Low') verdict = 'Watchlist';
+  else verdict = 'Promising';
+
+  var probes = [];
+  if(papers[0]) probes.push({ev:'高被引论文《'+papers[0].title+'》（被引 '+(papers[0].citations||0)+'）', q:'这篇工作的核心贡献是什么？如果今天重做，你会改变哪些设计决策？'});
+  if(github && github.repos && github.repos[0]) probes.push({ev:'GitHub 仓库 '+github.repos[0].name, q:'请介绍这个仓库的架构，以及你在其中的具体贡献。'});
+
+  return {
+    demo:false,
+    candidate:{ name:name, institution:inst||'（未提供）', role:'（自动检索未覆盖）', area:'（自动检索未覆盖）', profiles:[] },
+    meta:{ date:(data.meta&&data.meta.date)||'', depth:(data.meta&&data.meta.depth)||currentDepth, overall:null, confidence:conf },
+    summary:summary,
+    bottomLine:bottomLine,
+    footprintMap:fmap,
+    research:research,
+    engineering:engineering,
+    codeContribution:code,
+    thinking:[],
+    trajectory:{ stages:[], notes:'自动检索未覆盖研究轨迹（需 AI 分析论文时间线）。' },
+    communication:{ papers:{}, talks:{}, blogs:{}, score:null },
+    security:[],
+    securityPhilosophy:'Insufficient Evidence（自动检索未覆盖安全工程观）',
+    workStyle:[],
+    compat:null,
+    contradictions:[],
+    strengths:[],
+    weaknesses:weaknesses,
+    evidenceChain:ev,
+    hiring:hiring,
+    probes:probes,
+    verdict:verdict,
+    caveats:data.caveats||[],
+    retrievalNote:data.note||''
+  };
+}
+function syncDepthButtons(){
+  document.querySelectorAll('.depth-btn').forEach(function(b){ b.classList.toggle('active', parseInt(b.getAttribute('data-depth'))===currentDepth); });
+}
+function clearAll(){
+  ['f-name','f-inst','f-role','f-area','f-profiles','f-pos','f-rolearea','f-skills'].forEach(function(id){ document.getElementById(id).value=''; });
+  currentReport=null;
+  currentDeepRequest='';
+  document.getElementById('reportRoot').style.display='none';
+  document.getElementById('reportRoot').innerHTML='';
+  document.getElementById('emptyState').style.display='block';
+}
+
+/* ---------- 导出 Markdown ---------- */
+function toMarkdown(r){
+  var L=[]; var v=r.verdict;
+  L.push('# AI Researcher Digital Intelligence Report');
+  L.push('');
+  L.push('## 1. Executive Summary');
+  L.push('- 候选人：'+r.candidate.name);
+  L.push('- 当前角色：'+r.summary.currentRole);
+  L.push('- 主要方向：'+r.summary.primaryArea);
+  L.push('- 研究 / 工程 / 开源：'+r.summary.researchLevel+' / '+r.summary.engineeringLevel+' / '+r.summary.openSourceLevel);
+  L.push('- 总体评估：'+r.summary.overall);
+  L.push('');
+  L.push('### Bottom Line');
+  r.bottomLine.forEach(function(b){ L.push('- **'+b.q+'**：'+b.a); });
+  L.push('');
+  L.push('## 2. Digital Footprint Map');
+  L.push('| Source | Account | Activity | Confidence |');
+  L.push('|---|---|---|---|');
+  r.footprintMap.forEach(function(f){ L.push('| '+f.source+' | '+f.account+' | '+f.activity+' | '+f.conf+' |'); });
+  L.push('');
+  L.push('## 3. Research Capability');
+  var s=r.research.scores;
+  L.push('- Depth '+num(s.depth)+' / Originality '+num(s.originality)+' / Difficulty '+num(s.difficulty)+' / Impact '+num(s.impact)+' / Independence '+num(s.independence));
+  L.push('- '+r.research.evidence);
+  L.push('');
+  L.push('## 4. Engineering Capability');
+  L.push('| Dimension | Score | Confidence |');
+  L.push('|---|---|---|');
+  r.engineering.forEach(function(e){ L.push('| '+e.dim+' | '+num(e.score)+' | '+e.conf+' |'); });
+  L.push('');
+  L.push('## 5. Code Contribution');
+  L.push('| Repo | Role | Commits | PRs |');
+  L.push('|---|---|---|---|');
+  r.codeContribution.forEach(function(c){ L.push('| '+c.repo+' | '+c.role+' | '+c.commits+' | '+c.prs+' |'); });
+  L.push('');
+  L.push('## 6. Research Thinking Profile');
+  r.thinking.forEach(function(t){ L.push('- '+t.dim+'：'+t.lvl+' — '+t.ev); });
+  L.push('');
+  L.push('## 7. Research Trajectory');
+  r.trajectory.stages.forEach(function(s){ L.push('- **'+s.yr+'** '+s.t+'：'+s.d); });
+  L.push('');
+  L.push('## 8. Technical Communication');
+  L.push('- Score：'+num(r.communication.score));
+  L.push('');
+  L.push('## 9. AI Safety & Security');
+  r.security.forEach(function(s){ L.push('- '+s.dim+'：'+s.ev+'（'+s.conf+'）'); });
+  L.push('- Observed Security Philosophy：'+r.securityPhilosophy);
+  L.push('');
+  L.push('## 10. Work-Style Signals');
+  r.workStyle.forEach(function(w){ L.push('- '+w.dim+'：'+w.ev); });
+  L.push('- Role-Relevant Compatibility：'+num(r.compat));
+  L.push('');
+  L.push('## 11. Contradiction Analysis');
+  if(r.contradictions.length){ r.contradictions.forEach(function(c){ L.push('- '+c.claim+' → '+c.conflict+'（'+c.resolution+'）'); }); }
+  else L.push('- 无显著不一致');
+  L.push('');
+  L.push('## 12. Strengths');
+  r.strengths.forEach(function(s){ L.push('- **'+s.s+'**：'+s.ev); });
+  L.push('');
+  L.push('## 13. Weaknesses / Unknowns');
+  L.push('- Verified：'+r.weaknesses.verified.join('；'));
+  L.push('- Gaps：'+r.weaknesses.gaps.join('；'));
+  L.push('- Risks：'+r.weaknesses.risks.join('；'));
+  L.push('');
+  L.push('## 14. Evidence Chain');
+  L.push('| ID | Source | Observation | Grade |');
+  L.push('|---|---|---|---|');
+  r.evidenceChain.forEach(function(e){ L.push('| '+e.id+' | '+e.src+' | '+e.obs+' | '+e.grade+' |'); });
+  L.push('');
+  L.push('## 15. Overall Score');
+  L.push('| Dimension | Score |');
+  L.push('|---|---|');
+  r.hiring.forEach(function(x){ L.push('| '+x.dim+' | '+num(x.score)+' |'); });
+  L.push('');
+  L.push('## 16. Hiring-Relevant Summary');
+  L.push('（同 §15 汇总表）');
+  L.push('');
+  L.push('## 17. Interview Probes');
+  r.probes.forEach(function(p){ L.push('- 证据：'+p.ev+' → 问题：'+p.q); });
+  L.push('');
+  L.push('## 18. Final Verdict');
+  L.push('**'+v+'**');
+  return L.join('\n');
+}
+function copyMd(){
+  if(!currentReport){ toast('请先分析或加载示例'); return; }
+  var txt=toMarkdown(currentReport);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('Markdown 已复制到剪贴板'); }, function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败'); }
+  document.body.removeChild(ta);
+}
+function copyDeepRequest(){
+  if(!currentDeepRequest){ toast('请先做真实检索（填入姓名并点「开始分析」）'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(currentDeepRequest).then(function(){ toast('深度分析请求已复制，粘贴给 WorkBuddy 即可'); }, function(){ fallbackCopy(currentDeepRequest); });
+  } else fallbackCopy(currentDeepRequest);
+}
+
+/* ---------- 绑定 ---------- */
+document.getElementById('btnAnalyze').addEventListener('click', analyze);
+document.getElementById('btnSample1').addEventListener('click', function(){ loadSample(0); });
+document.getElementById('btnSample2').addEventListener('click', function(){ loadSample(1); });
+document.getElementById('btnClear').addEventListener('click', clearAll);
+document.getElementById('btnCopyMd').addEventListener('click', copyMd);
+document.getElementById('btnCopyDeep').addEventListener('click', copyDeepRequest);
+document.getElementById('btnPrint').addEventListener('click', function(){ if(!currentReport){toast('请先分析或加载示例');return;} window.print(); });
+document.getElementById('depthGroup').addEventListener('click', function(e){
+  var b=e.target.closest('.depth-btn'); if(!b) return;
+  currentDepth=parseInt(b.getAttribute('data-depth')); syncDepthButtons();
+  if(currentReport) render(currentReport);
+});
+
+/* ---------- 与人才雷达系统整合 ----------
+   雷达端点击「数字足迹分析」后跳转:
+   /?name=候选人姓名&institution=机构&area=方向&position=岗位&auto=1
+   本页解析参数 → 自动填充表单 → 自动开始真实检索分析 ---------- */
+(function radarIntegration(){
+  // 返回雷达按钮：动态指向同主机的雷达服务端口；被 iframe 内嵌（统一入口模式）时隐藏
+  var btnRadar = document.getElementById('btnRadar');
+  var embedded = false;
+  try { embedded = (window.self !== window.top); } catch(e) { embedded = true; }
+  if(btnRadar){
+    if (embedded) { btnRadar.style.display = 'none'; }
+    else { btnRadar.href = window.RADAR_URL || (location.protocol + '//' + location.hostname + ':8765'); }
+  }
+
+  var q = {};
+  try {
+    location.search.replace(/([?&])([^=&]+)=([^&]*)/g, function(_, __, k, v){
+      q[decodeURIComponent(k)] = decodeURIComponent((v || '').replace(/\+/g, ' '));
+      return _;
+    });
+  } catch(e) { return; }
+
+  if(!q.name) return;
+
+  function setField(id, val){ if(val){ var el = document.getElementById(id); if(el) el.value = val; } }
+  setField('f-name', q.name);
+  setField('f-inst', q.institution || '');
+  setField('f-role', q.role || '');
+  setField('f-area', q.area || '');
+  setField('f-pos', q.position || '');
+  if(q.depth){ var d = parseInt(q.depth); if(d >= 1 && d <= 4){ currentDepth = d; syncDepthButtons(); } }
+
+  toast('已从人才雷达导入候选人：' + q.name + (q.auto === '1' ? '，自动开始分析…' : '，点击「开始分析」执行检索'));
+  if(q.auto === '1') setTimeout(analyze, 400);
+})();
+</script>
+</body>
+</html>

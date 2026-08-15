@@ -1,0 +1,13 @@
+{
+  "name": "ai-profile-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 研究员数字足迹情报系统（零依赖 Node 服务，真实检索 OpenAlex / Semantic Scholar / GitHub / DBLP）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
